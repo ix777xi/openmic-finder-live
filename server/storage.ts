@@ -5,6 +5,49 @@ import { openMics, feedLog, apiKeys, type OpenMic, type InsertOpenMic, type Feed
 
 const sqlite = new Database("data.db");
 sqlite.pragma("journal_mode = WAL");
+
+// Create tables on startup — required for ephemeral filesystems (Railway, etc.)
+sqlite.exec(`
+  CREATE TABLE IF NOT EXISTS open_mics (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    venue TEXT NOT NULL,
+    city TEXT NOT NULL,
+    address TEXT,
+    lat REAL,
+    lng REAL,
+    day TEXT NOT NULL,
+    time TEXT,
+    type TEXT NOT NULL,
+    details TEXT,
+    signup TEXT,
+    link TEXT,
+    link_text TEXT,
+    distance REAL,
+    source TEXT NOT NULL,
+    source_id TEXT,
+    last_seen TEXT,
+    is_active INTEGER DEFAULT 1
+  );
+
+  CREATE TABLE IF NOT EXISTS feed_log (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    source TEXT NOT NULL,
+    status TEXT NOT NULL,
+    events_found INTEGER DEFAULT 0,
+    new_events INTEGER DEFAULT 0,
+    message TEXT,
+    timestamp TEXT NOT NULL
+  );
+
+  CREATE TABLE IF NOT EXISTS api_keys (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    service TEXT NOT NULL UNIQUE,
+    api_key TEXT NOT NULL
+  );
+`);
+
+console.log("Database tables ensured");
+
 export const db = drizzle(sqlite);
 
 export interface IStorage {
